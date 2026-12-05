@@ -1,0 +1,41 @@
+resources:
+  jobs:
+    Pipeline_Otica_Visao_Clara:
+      name: Pipeline_Otica_Visao_Clara
+      email_notifications:
+        on_failure:
+          - abrahamdatabricks@gmail.com
+      schedule:
+        quartz_cron_expression: 0 0 2 * * ?
+        timezone_id: America/Fortaleza
+        pause_status: UNPAUSED
+      tasks:
+        - task_key: 01_bronze
+          notebook_task:
+            notebook_path: /Workspace/Users/abrahamdatabricks@gmail.com/Trabalho_Final_Otica/01_bronze
+            source: WORKSPACE
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          disable_auto_optimization: false
+        - task_key: 02_silver
+          depends_on:
+            - task_key: 01_bronze
+          notebook_task:
+            notebook_path: /Workspace/Users/abrahamdatabricks@gmail.com/Trabalho_Final_Otica/02_silver
+            source: WORKSPACE
+        - task_key: 03_qualidade
+          depends_on:
+            - task_key: 02_silver
+          notebook_task:
+            notebook_path: /Workspace/Users/abrahamdatabricks@gmail.com/Trabalho_Final_Otica/03_qualidade
+            source: WORKSPACE
+        - task_key: 04_gold
+          depends_on:
+            - task_key: 03_qualidade
+          notebook_task:
+            notebook_path: /Workspace/Users/abrahamdatabricks@gmail.com/Trabalho_Final_Otica/04_gold
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
+      parent_path: /Workspace/Users/abrahamdatabricks@gmail.com
